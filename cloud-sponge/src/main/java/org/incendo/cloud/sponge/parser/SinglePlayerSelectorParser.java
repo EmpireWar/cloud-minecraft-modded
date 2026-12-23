@@ -30,7 +30,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.server.permissions.PermissionSet;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.parser.ArgumentParseResult;
@@ -66,7 +65,7 @@ public final class SinglePlayerSelectorParser<C> implements NodeSource,
         return ParserDescriptor.of(new SinglePlayerSelectorParser<>(), SinglePlayerSelector.class);
     }
 
-    private final ArgumentParser<C, EntitySelector> nativeParser = new WrappedBrigadierParser<>(EntityArgument.player());
+    private final ArgumentParser<C, EntitySelector> nativeParser = new SpongeBrigadierParser<>(EntityArgument.player());
 
     @Override
     public @NonNull CompletableFuture<ArgumentParseResult<@NonNull SinglePlayerSelector>> parseFuture(

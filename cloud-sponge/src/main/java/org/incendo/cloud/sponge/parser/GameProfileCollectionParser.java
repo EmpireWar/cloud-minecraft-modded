@@ -36,7 +36,6 @@ import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.server.players.NameAndId;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.framework.qual.DefaultQualifier;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.parser.ArgumentParseResult;
@@ -74,7 +73,7 @@ public final class GameProfileCollectionParser<C> implements NodeSource,
     }
 
     private final ArgumentParser<C, GameProfileCollection> mappedParser =
-        new WrappedBrigadierParser<C, GameProfileArgument.Result>(
+        new SpongeBrigadierParser<C, GameProfileArgument.Result>(
             net.minecraft.commands.arguments.GameProfileArgument.gameProfile()
         ).flatMapSuccess((ctx, argumentResult) -> {
             final Collection<NameAndId> profiles;

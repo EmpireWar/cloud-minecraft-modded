@@ -27,10 +27,8 @@ import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.arguments.ComponentArgument;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.minecraft.modded.internal.ContextualArgumentTypeProvider;
 import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.ParserDescriptor;
@@ -60,8 +58,8 @@ public final class ComponentParser<C> implements ArgumentParser.FutureArgumentPa
     }
 
     private final ArgumentParser<C, Component> mappedParser =
-        new WrappedBrigadierParser<C, net.minecraft.network.chat.Component>(
-            new ContextualArgumentTypeProvider<>(ComponentArgument::textComponent)
+        new SpongeBrigadierParser<C, net.minecraft.network.chat.Component>(
+            ComponentArgument.textComponent()
         ).flatMapSuccess((ctx, component) ->
             ArgumentParseResult.successFuture(SpongeAdventure.asAdventure(component)));
 

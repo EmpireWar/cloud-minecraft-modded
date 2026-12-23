@@ -24,23 +24,24 @@
 package org.incendo.cloud.sponge.parser;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.lang.reflect.Field;
-import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.util.ComponentMessageThrowable;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.minecraft.modded.internal.ContextualArgumentTypeProvider;
 import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.ParserDescriptor;
 import org.incendo.cloud.sponge.NodeSource;
+import org.incendo.cloud.sponge.SpongeCommandContextKeys;
 import org.incendo.cloud.sponge.data.ProtoItemStack;
 import org.incendo.cloud.sponge.exception.ComponentMessageRuntimeException;
 import org.incendo.cloud.suggestion.Suggestion;
@@ -56,13 +57,13 @@ import org.spongepowered.common.data.persistence.NBTTranslator;
 
 /**
  * An argument for parsing {@link ProtoItemStack ProtoItemStacks} from an {@link ItemType} identifier
- * and optional NBT data. The stack size of the resulting snapshot will always be {@code 1}.
+ * and optional data components. The stack size of the resulting snapshot will always be {@code 1}.
  *
  * <p>Example input strings:</p>
  * <ul>
  *     <li>{@code apple}</li>
  *     <li>{@code minecraft:apple}</li>
- *     <li>{@code diamond_sword{Enchantments:[{id:sharpness,lvl:5}]}}</li>
+ *     <li>{@code diamond_sword[enchantments={sharpness:5}]}</li>
  * </ul>
  *
  * @param <C> command sender type
@@ -81,8 +82,11 @@ public final class ProtoItemStackParser<C> implements NodeSource,
     }
 
     private final ArgumentParser<C, ProtoItemStack> mappedParser =
-        new WrappedBrigadierParser<C, ItemInput>(new ContextualArgumentTypeProvider<>(ItemArgument::item))
-            .flatMapSuccess((ctx, itemInput) -> ArgumentParseResult.successFuture(new ProtoItemStackImpl(itemInput)));
+        new SpongeBrigadierParser<C, ItemInput>(ItemArgument.item())
+            .flatMapSuccess((ctx, itemInput) -> ArgumentParseResult.successFuture(new ProtoItemStackImpl(
+                itemInput,
+                ((CommandSourceStack) ctx.get(SpongeCommandContextKeys.COMMAND_CAUSE)).getServer().registryAccess()
+            )));
 
     @Override
     public @NonNull CompletableFuture<ArgumentParseResult<@NonNull ProtoItemStack>> parseFuture(
@@ -107,33 +111,21 @@ public final class ProtoItemStackParser<C> implements NodeSource,
 
     private static final class ProtoItemStackImpl implements ProtoItemStack {
 
-        // todo: use accessor
-        private static final Field COMPOUND_TAG_FIELD =
-            Arrays.stream(ItemInput.class.getDeclaredFields())
-                .filter(f -> f.getType().equals(CompoundTag.class))
-                .findFirst()
-                .orElseThrow(IllegalStateException::new);
-
-        static {
-            COMPOUND_TAG_FIELD.setAccessible(true);
-        }
-
         private final ItemInput itemInput;
         private final @Nullable DataContainer extraData;
 
-        ProtoItemStackImpl(final @NonNull ItemInput itemInput) {
+        ProtoItemStackImpl(final @NonNull ItemInput itemInput, final @NonNull RegistryAccess registryAccess) {
             this.itemInput = itemInput;
-            try {
-                final CompoundTag tag = (CompoundTag) COMPOUND_TAG_FIELD.get(itemInput);
-                this.extraData = tag == null ? null : NBTTranslator.INSTANCE.translate(tag);
-            } catch (final IllegalAccessException ex) {
-                throw new RuntimeException(ex);
-            }
+            this.extraData = itemInput.components().isEmpty() ? null : NBTTranslator.INSTANCE.translate(
+                (CompoundTag) DataComponentPatch.CODEC
+                    .encodeStart(registryAccess.createSerializationContext(NbtOps.INSTANCE), itemInput.components())
+                    .getOrThrow()
+            );
         }
 
         @Override
         public @NonNull ItemType itemType() {
-            return (ItemType) this.itemInput.getItem();
+            return (ItemType) this.itemInput.item().value();
         }
 
         @Override
@@ -148,7 +140,13 @@ public final class ProtoItemStackParser<C> implements NodeSource,
             final boolean respectMaximumStackSize
         ) throws ComponentMessageRuntimeException {
             try {
-                return (ItemStack) (Object) this.itemInput.createItemStack(stackSize, respectMaximumStackSize);
+                if (respectMaximumStackSize) {
+                    return (ItemStack) (Object) this.itemInput.createItemStack(stackSize);
+                }
+                // Vanilla always enforces the maximum stack size, so apply the requested size afterwards
+                final net.minecraft.world.item.ItemStack itemStack = this.itemInput.createItemStack(1);
+                itemStack.setCount(stackSize);
+                return (ItemStack) (Object) itemStack;
             } catch (final CommandSyntaxException ex) {
                 throw new ComponentMessageRuntimeException(ComponentMessageThrowable.getMessage(ex), ex);
             }

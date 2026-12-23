@@ -32,7 +32,7 @@ import org.spongepowered.api.item.inventory.ItemStack;
 import org.spongepowered.api.item.inventory.ItemStackSnapshot;
 
 /**
- * Result for an argument which parses an {@link ItemType} and optional extra NBT data.
+ * Result for an argument which parses an {@link ItemType} and optional extra data components.
  */
 public interface ProtoItemStack {
 
@@ -44,7 +44,7 @@ public interface ProtoItemStack {
     @NonNull ItemType itemType();
 
     /**
-     * Get any extra data besides the {@link ItemType} that may have been parsed.
+     * Get any extra data components besides the {@link ItemType} that may have been parsed.
      *
      * <p>Will return {@code null} if there is no extra data.</p>
      *

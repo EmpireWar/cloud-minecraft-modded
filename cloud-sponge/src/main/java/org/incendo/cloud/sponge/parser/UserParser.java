@@ -35,7 +35,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.caption.Caption;
 import org.incendo.cloud.caption.CaptionVariable;
 import org.incendo.cloud.context.CommandContext;
@@ -78,7 +77,7 @@ public final class UserParser<C> implements NodeSource, ArgumentParser<C, UUID>,
     }
 
     private final ArgumentParser<C, EntitySelector> singlePlayerSelectorParser =
-        new WrappedBrigadierParser<>(EntityArgument.player());
+        new SpongeBrigadierParser<>(EntityArgument.player());
 
     @Override
     public @NonNull ArgumentParseResult<@NonNull UUID> parse(
@@ -127,7 +126,9 @@ public final class UserParser<C> implements NodeSource, ArgumentParser<C, UUID>,
         final @NonNull CommandContext<@NonNull C> commandContext,
         final @NonNull CommandInput inputQueue
     ) {
-        final ArgumentParseResult<EntitySelector> result = this.singlePlayerSelectorParser.parse(commandContext, inputQueue);
+        final ArgumentParseResult<EntitySelector> result = this.singlePlayerSelectorParser
+            .parseFuture(commandContext, inputQueue)
+            .join();
         if (result.failure().isPresent()) {
             return ArgumentParseResult.failure(result.failure().get());
         }

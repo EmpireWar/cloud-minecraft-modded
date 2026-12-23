@@ -27,10 +27,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.minecraft.modded.internal.ContextualArgumentTypeProvider;
 import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.ParserDescriptor;
@@ -62,8 +60,8 @@ public final class ItemStackPredicateParser<C> implements ArgumentParser.FutureA
     }
 
     private final ArgumentParser<C, ItemStackPredicate> mappedParser =
-        new WrappedBrigadierParser<C, ItemPredicateArgument.Result>(
-            new ContextualArgumentTypeProvider<>(ItemPredicateArgument::itemPredicate)
+        new SpongeBrigadierParser<C, ItemPredicateArgument.Result>(
+            ItemPredicateArgument.itemPredicate()
         ).flatMapSuccess((ctx, result) -> ArgumentParseResult.successFuture(new ItemStackPredicateImpl(result)));
 
     @Override

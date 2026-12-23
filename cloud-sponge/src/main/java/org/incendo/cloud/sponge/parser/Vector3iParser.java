@@ -28,7 +28,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.parser.ArgumentParseResult;
@@ -70,7 +69,7 @@ public final class Vector3iParser<C> implements NodeSource, ArgumentParser.Futur
     }
 
     private final ArgumentParser<C, Vector3i> mappedParser =
-        new WrappedBrigadierParser<C, Coordinates>(BlockPosArgument.blockPos())
+        new SpongeBrigadierParser<C, Coordinates>(BlockPosArgument.blockPos())
             .flatMapSuccess((ctx, coordinates) -> {
                 return ArgumentParseResult.successFuture(VecHelper.toVector3i(
                     coordinates.getBlockPos((CommandSourceStack) ctx.get(SpongeCommandContextKeys.COMMAND_CAUSE))

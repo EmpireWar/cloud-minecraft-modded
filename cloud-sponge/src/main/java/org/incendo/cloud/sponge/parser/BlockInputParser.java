@@ -31,10 +31,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.minecraft.modded.internal.ContextualArgumentTypeProvider;
 import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.ParserDescriptor;
@@ -80,8 +78,8 @@ public final class BlockInputParser<C> implements NodeSource, ArgumentParser.Fut
     }
 
     private final ArgumentParser<C, BlockInput> mappedParser =
-        new WrappedBrigadierParser<C, net.minecraft.commands.arguments.blocks.BlockInput>(
-            new ContextualArgumentTypeProvider<>(BlockStateArgument::block)
+        new SpongeBrigadierParser<C, net.minecraft.commands.arguments.blocks.BlockInput>(
+            BlockStateArgument.block()
         ).flatMapSuccess((ctx, blockInput) ->
             ArgumentParseResult.successFuture(new BlockInputImpl(blockInput)));
 

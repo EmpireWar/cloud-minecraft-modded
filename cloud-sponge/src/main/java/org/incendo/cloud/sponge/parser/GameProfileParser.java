@@ -29,7 +29,6 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.players.NameAndId;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.exception.parsing.ParserException;
@@ -66,7 +65,7 @@ public final class GameProfileParser<C> implements ArgumentParser.FutureArgument
     }
 
     private final ArgumentParser<C, GameProfile> mappedParser =
-        new WrappedBrigadierParser<C, net.minecraft.commands.arguments.GameProfileArgument.Result>(
+        new SpongeBrigadierParser<C, net.minecraft.commands.arguments.GameProfileArgument.Result>(
             net.minecraft.commands.arguments.GameProfileArgument.gameProfile()
         ).flatMapSuccess((ctx, argumentResult) -> {
             final Collection<NameAndId> profiles;

@@ -26,7 +26,7 @@ package org.incendo.cloud.sponge.parser;
 import java.util.ArrayList;
 import java.util.Locale;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.minecraft.commands.arguments.ColorArgument;
+import net.minecraft.commands.arguments.TeamColorArgument;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
@@ -66,7 +66,7 @@ public final class NamedTextColorParser<C> implements NodeSource, ArgumentParser
         if (color != null) {
             return ArgumentParseResult.success(color);
         }
-        return ArgumentParseResult.failure(ColorArgument.ERROR_INVALID_VALUE.create(input));
+        return ArgumentParseResult.failure(TeamColorArgument.ERROR_INVALID_VALUE.create(input));
     }
 
     @Override
@@ -79,7 +79,7 @@ public final class NamedTextColorParser<C> implements NodeSource, ArgumentParser
 
     @Override
     public CommandTreeNode.@NonNull Argument<? extends CommandTreeNode.Argument<?>> node(final RegistryHolder registryHolder) {
-        return CommandTreeNodeTypes.COLOR.get(registryHolder).createNode();
+        return CommandTreeNodeTypes.TEAM_COLOR.get(registryHolder).createNode();
     }
 
 }

@@ -27,7 +27,6 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.nbt.CompoundTag;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.parser.ArgumentParseResult;
@@ -62,7 +61,7 @@ public final class DataContainerParser<C> implements ArgumentParser.FutureArgume
     }
 
     private final ArgumentParser<C, DataContainer> mappedParser =
-        new WrappedBrigadierParser<C, CompoundTag>(CompoundTagArgument.compoundTag())
+        new SpongeBrigadierParser<C, CompoundTag>(CompoundTagArgument.compoundTag())
             .flatMapSuccess((ctx, compoundTag) ->
                 ArgumentParseResult.successFuture(NBTTranslator.INSTANCE.translate(compoundTag)));
 

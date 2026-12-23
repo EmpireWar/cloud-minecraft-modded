@@ -28,7 +28,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.parser.ArgumentParseResult;
@@ -87,7 +86,7 @@ public final class Vector3dParser<C> extends VectorParser<C, Vector3d> {
      */
     public Vector3dParser(final boolean centerIntegers) {
         super(centerIntegers);
-        this.mappedParser = new WrappedBrigadierParser<C, Coordinates>(new Vec3Argument(centerIntegers))
+        this.mappedParser = new SpongeBrigadierParser<C, Coordinates>(Vec3Argument.vec3(centerIntegers))
             .flatMapSuccess((ctx, coordinates) -> {
                 return ArgumentParseResult.successFuture(VecHelper.toVector3d(
                     coordinates.getPosition((CommandSourceStack) ctx.get(SpongeCommandContextKeys.COMMAND_CAUSE))

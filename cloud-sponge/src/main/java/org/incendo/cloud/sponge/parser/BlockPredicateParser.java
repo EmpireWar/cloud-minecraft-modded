@@ -29,10 +29,8 @@ import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.incendo.cloud.brigadier.parser.WrappedBrigadierParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.minecraft.modded.internal.ContextualArgumentTypeProvider;
 import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.ParserDescriptor;
@@ -65,8 +63,8 @@ public final class BlockPredicateParser<C> implements ArgumentParser.FutureArgum
     }
 
     private final ArgumentParser<C, BlockPredicate> mappedParser =
-        new WrappedBrigadierParser<C, BlockPredicateArgument.Result>(
-            new ContextualArgumentTypeProvider<>(net.minecraft.commands.arguments.blocks.BlockPredicateArgument::blockPredicate)
+        new SpongeBrigadierParser<C, BlockPredicateArgument.Result>(
+            net.minecraft.commands.arguments.blocks.BlockPredicateArgument.blockPredicate()
         ).flatMapSuccess((ctx, result) -> ArgumentParseResult.successFuture(new BlockPredicateImpl(result)));
 
     @Override
